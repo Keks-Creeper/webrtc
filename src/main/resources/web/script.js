@@ -218,6 +218,9 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
     const password = document.getElementById("password").value;
     document.getElementById("password").style.display = "none";
+    console.log(">>>> " + JSON.stringify({
+        "p": password
+    }));
     signaling.send(JSON.stringify({
         "p": password
     }));

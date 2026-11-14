@@ -1,6 +1,7 @@
 package rtc;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URI;
@@ -9,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64.Encoder;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -612,32 +614,42 @@ public final class WebRTCServer {
 
         @Override
         protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest request) {
+            InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
+            InetAddress ip = address.getAddress();
             try {
-                String html = readWebAsset("index.html");
+                if (IPHandler.allowed(ip)) {
+                    String html = readWebAsset("index.html");
 
-                html = html.replace("/*--F3--*/", readWebAsset("F3.js"));
-                html = html.replace("/*--SCRIPT--*/", readWebAsset("script.js"));
+                    html = html.replace("/*--F3--*/", readWebAsset("F3.js"));
+                    html = html.replace("/*--SCRIPT--*/", readWebAsset("script.js"));
 
-                html = html.replace("<!--LOGO1-->",
-                        "<link rel=\"icon\" type=\"image/png\" href=\"data:image/png;base64,"
-                                + java.util.Base64.getEncoder().encodeToString(
-                                        WebRTCServer.class.getResourceAsStream("/web/logo1.png").readAllBytes())
-                                + "\">");
+                    Encoder encod = java.util.Base64.getEncoder();
+                    html = html.replace("<!--LOGO1-->",
+                            "<link rel=\"icon\" type=\"image/png\" href=\"data:image/png;base64,"
+                                    + encod.encodeToString(
+                                            WebRTCServer.class.getResourceAsStream("/web/logo1.png").readAllBytes())
+                                    + "\">");
 
-                html = html.replace("<!--LOGO2-->",
-                        "data:image/png;base64,"
-                                + java.util.Base64.getEncoder().encodeToString(
-                                        WebRTCServer.class.getResourceAsStream("/web/logo2.png").readAllBytes()));
+                    html = html.replace("<!--LOGO2-->",
+                            "data:image/png;base64,"
+                                    + encod.encodeToString(
+                                            WebRTCServer.class.getResourceAsStream("/web/logo2.png").readAllBytes()));
 
-                html = html.replace("/*--STUN--*/", Config.STUN_URL.get());
-                html = html.replace("<!--TITLE-->", Config.TITLE.get().replace("*", "Minecraft"));
-                sendnudes(request, ctx, html, HttpResponseStatus.OK, "text/html");
-                //throw new Exception("test");
+                    html = html.replace("/*--STUN--*/", Config.STUN_URL.get());
+                    html = html.replace("<!--TITLE-->", Config.TITLE.get().replace("*", "Minecraft"));
+                    sendnudes(request, ip, ctx, html, HttpResponseStatus.OK, "text/html");
+                    //throw new Exception("test");
+                } else {
+                    String msg = Config.E403_MESSAGE.get();
+                    if (!msg.isEmpty()) {
+                        sendnudes(request, ip, ctx, msg, HttpResponseStatus.FORBIDDEN, "text/plain");
+                    }
+                }
             } catch (Exception e) {
                 LOGGER.error("Failed to serve index.html:");
                 java.io.StringWriter stackTrace = new java.io.StringWriter();
                 e.printStackTrace(new java.io.PrintWriter(stackTrace));
-                sendnudes(request, ctx, stackTrace.toString(), HttpResponseStatus.INTERNAL_SERVER_ERROR, "text/plain");
+                sendnudes(request, ip, ctx, stackTrace.toString(), HttpResponseStatus.INTERNAL_SERVER_ERROR, "text/plain");
                 e.printStackTrace();
             }
         }
@@ -659,11 +671,11 @@ public final class WebRTCServer {
             }
         }
 
-        private void sendnudes(FullHttpRequest request, ChannelHandlerContext ctx, String msg, HttpResponseStatus status, String type) {
-            sendnudes(request, ctx, msg.getBytes(StandardCharsets.UTF_8), status, type);
+        private void sendnudes(FullHttpRequest request, InetAddress ip, ChannelHandlerContext ctx, String msg, HttpResponseStatus status, String type) {
+            sendnudes(request, ip, ctx, msg.getBytes(StandardCharsets.UTF_8), status, type);
         }
 
-        private void sendnudes(FullHttpRequest request, ChannelHandlerContext ctx, byte[] data, HttpResponseStatus status, String type) {
+        private void sendnudes(FullHttpRequest request, InetAddress ip, ChannelHandlerContext ctx, byte[] data, HttpResponseStatus status, String type) {
             FullHttpResponse response = new DefaultFullHttpResponse(
                     HttpVersion.HTTP_1_1,
                     status,
@@ -674,10 +686,7 @@ public final class WebRTCServer {
                 response.headers().set(HttpHeaderNames.CACHE_CONTROL, "no-store");
             }
             ctx.writeAndFlush(response);
-            InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-            String ip = address.getAddress().getHostAddress();
-            LOGGER.info("HTTP REQUEST [" + ip + "]: " + request.uri() + " -> " + status.code());
-            IPHandler.record(ip);
+            LOGGER.info("HTTP REQUEST [" + ip.getHostAddress() + "]: " + request.uri() + " -> " + status.code());
         }
     }
 

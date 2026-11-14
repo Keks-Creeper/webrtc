@@ -1,3 +1,6 @@
+**OH NO! YOU OPENED THE SOURCE CODE WRITTEN BY SOME VERY MENTALLY ILL GUY NAMED "KEKS_CREEPER", WHAT A HORRENDOUS MISTAKE!**<br>
+_<sup>Names and Comments may contain swear words, very bad jokes, hentai or suicidal thoughts</sup>_
+
 Development client
 ==================
 The `runClient` task builds and launches the JarJar archive from `build/libs` in the isolated
