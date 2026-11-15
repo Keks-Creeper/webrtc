@@ -8,7 +8,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -34,12 +33,14 @@ public class ClientEvents {
 
             videoframett = now;
 
-            NativeImage image = Screenshot.takeScreenshot(
-                    Minecraft.getInstance().getMainRenderTarget());
+            if (!(Minecraft.getInstance().screen instanceof AdminPanel)) {
+                NativeImage image = Screenshot.takeScreenshot(
+                        Minecraft.getInstance().getMainRenderTarget());
 
-            VideoStreamer.submit(image, now);
+                VideoStreamer.submit(image, now);
 
-            image.close();
+                image.close();
+            }
         }
     }
 
@@ -75,9 +76,11 @@ public class ClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onGameShutdown(GameShuttingDownEvent event) {
-        if (Config.QUIT_GAME_PAGE.get() != null && !Config.QUIT_GAME_PAGE.get().isEmpty())
-            WebRTCServer.sendToAllClients("{\"to\":\"" + Config.QUIT_GAME_PAGE.get() + "\"}");
+    static {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (Config.QUIT_GAME_PAGE.get() != null && !Config.QUIT_GAME_PAGE.get().isEmpty())
+                WebRTCServer.sendToAllClients("{\"to\":\"" + Config.QUIT_GAME_PAGE.get() + "\"}");
+            IPHandler.save();
+        }, "WebRTC-Shutdown"));
     }
 }

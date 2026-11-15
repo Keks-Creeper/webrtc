@@ -3,8 +3,9 @@ package rtc;
 import java.nio.ByteBuffer;
 import java.nio.ShortBuffer;
 
-import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
 
+import com.mojang.logging.LogUtils;
 import org.lwjgl.openal.SOFTLoopback;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
@@ -80,10 +81,11 @@ public final class AudioCapture {
                     pcm[pos++] = (byte) ((sample >>> 8) & 0xFF);
                 }
 
-                AudioStreamer.pushAudio(
-                        pcm,
-                        SAMPLE_RATE,
-                        CHANNELS);
+                if (!(Minecraft.getInstance().screen instanceof AdminPanel))
+                    AudioStreamer.pushAudio(
+                            pcm,
+                            SAMPLE_RATE,
+                            CHANNELS);
 
                 next += frameNanos;
 

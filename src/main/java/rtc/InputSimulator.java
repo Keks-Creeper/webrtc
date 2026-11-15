@@ -44,49 +44,50 @@ public final class InputSimulator {
     public static void keyDown(String code, String keyy) {
         execute(() -> {
             Minecraft mc = Minecraft.getInstance();
+            if (!(mc.screen instanceof AdminPanel)) {
+                if (mc.screen != null) {
 
-            if (mc.screen != null) {
+                    if (keyy.length() == 1)
+                        mc.screen.charTyped(keyy.charAt(0), 0);
 
-                if (keyy.length() == 1)
-                    mc.screen.charTyped(keyy.charAt(0), 0);
+                    try {
+                        int keyCode = InputConstants.getKey("key.keyboard." + kii(code)).getValue();
+                        Integer key = keyFromCode(code);
+                        int scanCode = GLFW.glfwGetKeyScancode(key);
 
-                try {
-                    int keyCode = InputConstants.getKey("key.keyboard." + kii(code)).getValue();
-                    Integer key = keyFromCode(code);
-                    int scanCode = GLFW.glfwGetKeyScancode(key);
-
-                    for (int i = 0; i < 9; i++) {
-                        if (mc.options.keyHotbarSlots[i].matches(key, scanCode)) {
-                            swapSlot = i;
-                            break;
+                        for (int i = 0; i < 9; i++) {
+                            if (mc.options.keyHotbarSlots[i].matches(key, scanCode)) {
+                                swapSlot = i;
+                                break;
+                            }
                         }
+                        if (mc.options.keySwapOffhand.matches(key, scanCode))
+                            swapSlot = 40;
+
+                        mc.screen.keyPressed(keyCode, scanCode, 0);
+
+                    } catch (Exception e) {
+                        LOGGER.warn("unknown key: " + code + " (" + keyy + ")");
                     }
-                    if (mc.options.keySwapOffhand.matches(key, scanCode))
-                        swapSlot = 40;
 
-                    mc.screen.keyPressed(keyCode, scanCode, 0);
-
-                } catch (Exception e) {
-                    LOGGER.warn("unknown key: " + code + " (" + keyy + ")");
                 }
 
-            }
+                if (code.contains("Shift"))
+                    shifted = true;
 
-            if (code.contains("Shift"))
-                shifted = true;
+                Integer key = keyFromCode(code);
+                if (key != -1) {
+                    int scanCode = GLFW.glfwGetKeyScancode(key);
+                    KeyboardHandler keyboard = mc.keyboardHandler;
+                    long window = mc.getWindow().getWindow();
 
-            Integer key = keyFromCode(code);
-            if (key != -1) {
-                int scanCode = GLFW.glfwGetKeyScancode(key);
-                KeyboardHandler keyboard = mc.keyboardHandler;
-                long window = mc.getWindow().getWindow();
-
-                keyboard.keyPress(
-                        window,
-                        key,
-                        scanCode,
-                        GLFW.GLFW_PRESS,
-                        0);
+                    keyboard.keyPress(
+                            window,
+                            key,
+                            scanCode,
+                            GLFW.GLFW_PRESS,
+                            0);
+                }
             }
         });
     }

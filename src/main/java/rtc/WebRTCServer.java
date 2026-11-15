@@ -162,7 +162,7 @@ public final class WebRTCServer {
     public static synchronized void start() {
 
         if (!started.compareAndSet(false, true)) {
-            LOGGER.debug("Server already started.");
+            LOGGER.warn("Server already started.");
             return;
         }
 
@@ -177,8 +177,7 @@ public final class WebRTCServer {
 
             mc.execute(() -> {
                 mc.getToasts().addToast(
-                        SystemToast.multiline(
-                                mc,
+                        SystemToast.multiline(mc,
                                 SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
                                 Component.translatable("rtc.webrtc"),
                                 Component.translatable("rtc.started")));
@@ -461,10 +460,10 @@ public final class WebRTCServer {
             this.client = client;
         }
 
-        /*@Override
+        @Override
         public void onDataChannel(RTCDataChannel channel) {
             LOGGER.debug("Incoming DataChannel [" + client.browserChannel.remoteAddress() + "]: " + channel.getLabel());
-        }*/
+        }
 
         @Override
         public void onIceCandidate(RTCIceCandidate candidate) {
@@ -637,19 +636,19 @@ public final class WebRTCServer {
 
                     html = html.replace("/*--STUN--*/", Config.STUN_URL.get());
                     html = html.replace("<!--TITLE-->", Config.TITLE.get().replace("*", "Minecraft"));
-                    sendnudes(request, ip, ctx, html, HttpResponseStatus.OK, "text/html");
+                    sendnudes(request, ctx, html, HttpResponseStatus.OK, "text/html");
                     //throw new Exception("test");
                 } else {
                     String msg = Config.E403_MESSAGE.get();
                     if (!msg.isEmpty()) {
-                        sendnudes(request, ip, ctx, msg, HttpResponseStatus.FORBIDDEN, "text/plain");
+                        sendnudes(request, ctx, msg, HttpResponseStatus.FORBIDDEN, "text/plain");
                     }
                 }
             } catch (Exception e) {
                 LOGGER.error("Failed to serve index.html:");
                 java.io.StringWriter stackTrace = new java.io.StringWriter();
                 e.printStackTrace(new java.io.PrintWriter(stackTrace));
-                sendnudes(request, ip, ctx, stackTrace.toString(), HttpResponseStatus.INTERNAL_SERVER_ERROR, "text/plain");
+                sendnudes(request, ctx, stackTrace.toString(), HttpResponseStatus.INTERNAL_SERVER_ERROR, "text/plain");
                 e.printStackTrace();
             }
         }
@@ -671,11 +670,11 @@ public final class WebRTCServer {
             }
         }
 
-        private void sendnudes(FullHttpRequest request, InetAddress ip, ChannelHandlerContext ctx, String msg, HttpResponseStatus status, String type) {
-            sendnudes(request, ip, ctx, msg.getBytes(StandardCharsets.UTF_8), status, type);
+        private void sendnudes(FullHttpRequest request, ChannelHandlerContext ctx, String msg, HttpResponseStatus status, String type) {
+            sendnudes(request, ctx, msg.getBytes(StandardCharsets.UTF_8), status, type);
         }
 
-        private void sendnudes(FullHttpRequest request, InetAddress ip, ChannelHandlerContext ctx, byte[] data, HttpResponseStatus status, String type) {
+        private void sendnudes(FullHttpRequest request, ChannelHandlerContext ctx, byte[] data, HttpResponseStatus status, String type) {
             FullHttpResponse response = new DefaultFullHttpResponse(
                     HttpVersion.HTTP_1_1,
                     status,
@@ -686,7 +685,7 @@ public final class WebRTCServer {
                 response.headers().set(HttpHeaderNames.CACHE_CONTROL, "no-store");
             }
             ctx.writeAndFlush(response);
-            LOGGER.info("HTTP REQUEST [" + ip.getHostAddress() + "]: " + request.uri() + " -> " + status.code());
+            LOGGER.info("HTTP REQUEST [" + ctx.channel().remoteAddress() + "]: " + request.uri() + " -> " + status.code());
         }
     }
 
@@ -701,17 +700,9 @@ public final class WebRTCServer {
 
         @Override
         public void userEventTriggered(ChannelHandlerContext ctx, Object event) throws Exception {
-            /*if (event instanceof WebSocketServerProtocolHandler.HandshakeComplete) {
-                Channel channel = ctx.channel();
-                ClientConnection client = new ClientConnection(channel);
-                clients.put(channel, client);
-                LOGGER.debug("Browser WebSocket connected: " + channel.remoteAddress());
-            
-                JsonObject message = new JsonObject();
-                message.addProperty("type", "maus");
-                message.addProperty("mausms", "" + Config.MAUSMS.get());
-                sendSignal(client, message.toString());
-            }*/
+            if (event instanceof WebSocketServerProtocolHandler.HandshakeComplete) {
+                LOGGER.debug("Browser WebSocket connected: " + ctx.channel().remoteAddress());
+            }
             super.userEventTriggered(ctx, event);
         }
 
@@ -749,23 +740,27 @@ public final class WebRTCServer {
         }
 
         @Override
+        public void channelActive(ChannelHandlerContext ctx) throws Exception {
+            LOGGER.debug("TCP connection opened: " + ctx.channel().remoteAddress());
+            super.channelActive(ctx);
+        }
+
+        @Override
         public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-            /*IfigConTetPORM..g()ANT:*
-             * DO NTO rrnove D ClientConnection. hrer
-             * Yr bwresr D cls snglng eWbSct
-             * after WTCebR BcomS cmect. ed*
-             * D wEBrtc cmect- cncetiNUE essn.g*/
-            LOGGER.debug("Browser WebSocket disconnected: " + ctx.channel().remoteAddress());
+            LOGGER.debug("TCP connection closed: " + ctx.channel().remoteAddress());
             super.channelInactive(ctx);
         }
 
         @Override
         public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-            LOGGER.error("WebSocket error:");
-            cause.printStackTrace();
+            if (cause instanceof IOException) {
+                ctx.close();
+                return;
+            }
+
+            LOGGER.error("Unexpected connection error", cause);
             ctx.close();
         }
-
     }
 
     // deadass

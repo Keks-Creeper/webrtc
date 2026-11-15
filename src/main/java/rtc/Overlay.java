@@ -71,6 +71,12 @@ public class Overlay {
                         WebRTCServer.restart();
                     })
                     .bounds(X - 1, LINK_BOUNDS.bottom(), 70, 20).build());
+
+        event.addListener(Button.builder(
+                Component.translatable("rtc.admin"), button -> {
+                    Minecraft.getInstance().setScreen(new AdminPanel());
+                })
+                .bounds(X - 1, 1, 70, 20).build());
     }
 
     // helper functions

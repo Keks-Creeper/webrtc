@@ -34,11 +34,11 @@ public class Config {
 
     static {
         PUBLIC = BUILDER.define("public", true);
-        PORT = BUILDER.defineInRange("port", os.contains("linux") ? 8080 : 80, 1, 65535);
+        PORT = BUILDER.defineInRange("port", os.contains("linux") ? 8080 : 80, os.contains("linux") ? 1024 : 1, 65535);
         STUN_URL = BUILDER.define("stun_url", "stun:stun.l.google.com:19302");
         TITLE = BUILDER.define("title", "WebRTC *");
         QUIT_GAME_PAGE = BUILDER.define("quit_page", " ");
-        E403_MESSAGE = BUILDER.define("z403msg", "You are not whitelisted!");
+        E403_MESSAGE = BUILDER.define("e403msg", "You are not whitelisted!");
         AUTO_START = BUILDER.define("autostart", true);
 
         BUILDER.push("video");

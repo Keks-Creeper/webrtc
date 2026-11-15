@@ -7,11 +7,13 @@ import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
@@ -26,8 +28,8 @@ public final class IPHandler {
     private static final Path IPV4 = Minecraft.getInstance().gameDirectory.toPath().resolve("config/webrtc/ipv4.bin");
     private static final Path IPV6 = Minecraft.getInstance().gameDirectory.toPath().resolve("config/webrtc/ipv6.bin");
 
-    private static final Map<InetAddress, Long> IPS = new ConcurrentHashMap<>();
-    private static final Set<InetAddress> WHITELIST = new HashSet<>();
+    public static final Map<InetAddress, Long> IPS = new ConcurrentHashMap<>();
+    public static final Map<InetAddress, String> WHITELIST = new ConcurrentHashMap<>();
 
     static {
         try {
@@ -39,10 +41,6 @@ public final class IPHandler {
         } catch (IOException e) {
             LOGGER.error("Could not load seen IPs", e);
         }
-
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            IPHandler.save();
-        }, "WebRTC-Shutdown"));
     }
 
     private IPHandler() {
@@ -50,7 +48,7 @@ public final class IPHandler {
 
     public static synchronized boolean allowed(InetAddress ip) {
         IPS.put(ip, System.currentTimeMillis());
-        return true;//WHITELIST.contains(ip);
+        return WHITELIST.containsKey(ip);
     }
 
     public static void save() {
@@ -97,22 +95,9 @@ public final class IPHandler {
         }
     }
 
-    /*private static void save(byte[] ip, long time) {
-    try {
-        if (ip.length == 4) {
-            DataOutputStream iipv4 = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(IPV4)));
-            iipv4.write(ip);
-            iipv4.writeLong(time);
-            iipv4.close();
-        }
-        if (ip.length == 16) {
-            DataOutputStream iipv6 = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(IPV6)));
-            iipv6.write(ip);
-            iipv6.writeLong(time);
-            iipv6.close();
-        }
-    } catch (Exception e) {
-        e.printStackTrace();
+    public static String sha256(String text) throws NoSuchAlgorithmException {
+        byte[] hash = MessageDigest.getInstance("SHA-256")
+                .digest(text.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(hash);
     }
-    }*/
 }
