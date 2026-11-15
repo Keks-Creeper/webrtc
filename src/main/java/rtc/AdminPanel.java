@@ -31,6 +31,17 @@ public class AdminPanel extends Screen {
     protected void init() {
         super.init();
 
+        reload();
+
+        addRenderableWidget(whitelistList);
+        addRenderableWidget(logList);
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Done"),
+                button -> onClose()).bounds(width / 2 - 50, height - 27, 100, 20).build());
+    }
+
+    protected void reload() {
         int margin = 20;
         int gap = 20;
 
@@ -49,7 +60,7 @@ public class AdminPanel extends Screen {
                 listHeight);
 
         // Populate whitelist
-        IPHandler.WHITELIST.keySet().forEach(ip -> whitelistList.addIP(ip, "Whitelisted"));
+        IPHandler.WHITELIST.keySet().forEach(ip -> whitelistList.addIP(ip, "W"));
 
         // Populate connection log (newest first)
         IPHandler.IPS.entrySet().stream()
@@ -59,22 +70,10 @@ public class AdminPanel extends Screen {
                         FORMATTER.format(
                                 Instant.ofEpochMilli(entry.getValue())),
                         true));
-
-        addRenderableWidget(whitelistList);
-        addRenderableWidget(logList);
-
-        addRenderableWidget(
-                Button.builder(
-                        Component.literal("Done"),
-                        button -> onClose()).bounds(width / 2 - 50, height - 27, 100, 20).build());
     }
 
     @Override
-    public void render(
-            GuiGraphics graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
 
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -86,19 +85,11 @@ public class AdminPanel extends Screen {
     private class IPList extends AbstractSelectionList<IPList.IPEntry> {
 
         public IPList(int x, int y, int listWidth, int listHeight) {
-            super(
-                    Minecraft.getInstance(),
-                    listWidth,
-                    listHeight,
-                    y,
-                    36);
-
+            super(Minecraft.getInstance(), listWidth, listHeight, y, 36);
             setX(x);
         }
 
-        public void addIP(
-                InetAddress ip,
-                String detail) {
+        public void addIP(InetAddress ip, String detail) {
             addIP(ip, detail, false);
         }
 
@@ -125,10 +116,7 @@ public class AdminPanel extends Screen {
             private final String detail;
             private final boolean clickable;
 
-            public IPEntry(
-                    InetAddress ip,
-                    String detail,
-                    boolean clickable) {
+            public IPEntry(InetAddress ip, String detail, boolean clickable) {
                 this.ip = ip;
                 this.detail = detail;
                 this.clickable = clickable;
@@ -146,6 +134,15 @@ public class AdminPanel extends Screen {
                     int mouseY,
                     boolean hovering,
                     float partialTick) {
+                // Entry background
+                if (hovering) {
+                    graphics.fill(
+                            left, top,
+                            left + entryWidth, top + entryHeight,
+                            0x33FFFFFF);
+                }
+
+                // IP
                 graphics.drawString(
                         font,
                         ip.getHostAddress(),
@@ -153,6 +150,7 @@ public class AdminPanel extends Screen {
                         top + 4,
                         0xFFFFFF);
 
+                // Timestamp / description
                 graphics.drawString(
                         font,
                         detail,
@@ -160,32 +158,75 @@ public class AdminPanel extends Screen {
                         top + 17,
                         0xAAAAAA);
 
-                if (hovering) {
+                if (clickable) {
+                    boolean whitelisted = IPHandler.WHITELIST.containsKey(ip);
+
+                    String text = whitelisted ? "Added" : "Whitelist";
+
+                    int buttonWidth = 65;
+                    int buttonHeight = 18;
+
+                    int buttonX = left + entryWidth - buttonWidth - 5;
+                    int buttonY = top + 8;
+
+                    boolean buttonHover = mouseX >= buttonX &&
+                            mouseX <= buttonX + buttonWidth &&
+                            mouseY >= buttonY &&
+                            mouseY <= buttonY + buttonHeight;
+
+                    int background = whitelisted
+                            ? 0xFF286B35
+                            : buttonHover ? 0xFF555555 : 0xFF383838;
+
                     graphics.fill(
-                            left,
-                            top,
-                            left + entryWidth,
-                            top + entryHeight,
-                            0x22FFFFFF);
+                            buttonX,
+                            buttonY,
+                            buttonX + buttonWidth,
+                            buttonY + buttonHeight,
+                            background);
+
+                    graphics.renderOutline(
+                            buttonX,
+                            buttonY,
+                            buttonWidth,
+                            buttonHeight,
+                            0xFFAAAAAA);
+
+                    graphics.drawCenteredString(
+                            font,
+                            text,
+                            buttonX + buttonWidth / 2,
+                            buttonY + 5,
+                            0xFFFFFFFF);
                 }
             }
 
             @Override
-            public boolean mouseClicked(
-                    double mouseX,
-                    double mouseY,
-                    int button) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button != 0 || !clickable)
                     return false;
 
-                if (!IPHandler.WHITELIST.containsKey(ip)) {
-                    IPHandler.WHITELIST.put(ip, "");
+                if (IPHandler.WHITELIST.containsKey(ip))
+                    return true;
 
-                    whitelistList.addIP(ip, "Whitelisted");
+                int buttonWidth = 65;
+                int buttonHeight = 18;
+
+                int buttonX = getX() + getRowWidth() - buttonWidth - 5;
+                int buttonY = getY() + 8;
+
+                if (mouseX < buttonX || mouseX > buttonX + buttonWidth ||
+                        mouseY < buttonY || mouseY > buttonY + buttonHeight) {
+                    return false;
                 }
+
+                IPHandler.WHITELIST.put(ip, "w");
+
+                whitelistList.addIP(ip, "w");
 
                 return true;
             }
         }
+
     }
 }
