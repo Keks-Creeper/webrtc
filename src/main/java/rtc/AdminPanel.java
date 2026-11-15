@@ -31,17 +31,6 @@ public class AdminPanel extends Screen {
     protected void init() {
         super.init();
 
-        reload();
-
-        addRenderableWidget(whitelistList);
-        addRenderableWidget(logList);
-
-        addRenderableWidget(Button.builder(
-                Component.literal("Done"),
-                button -> onClose()).bounds(width / 2 - 50, height - 27, 100, 20).build());
-    }
-
-    protected void reload() {
         int margin = 20;
         int gap = 20;
 
@@ -70,6 +59,13 @@ public class AdminPanel extends Screen {
                         FORMATTER.format(
                                 Instant.ofEpochMilli(entry.getValue())),
                         true));
+
+        addRenderableWidget(whitelistList);
+        addRenderableWidget(logList);
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Done"),
+                button -> onClose()).bounds(width / 2 - 50, height - 27, 100, 20).build());
     }
 
     @Override
@@ -215,8 +211,7 @@ public class AdminPanel extends Screen {
                 int buttonX = getX() + getRowWidth() - buttonWidth - 5;
                 int buttonY = getY() + 8;
 
-                if (mouseX < buttonX || mouseX > buttonX + buttonWidth ||
-                        mouseY < buttonY || mouseY > buttonY + buttonHeight) {
+                if (mouseX < buttonX || mouseX > buttonX + buttonWidth || mouseY < buttonY || mouseY > buttonY + buttonHeight) {
                     return false;
                 }
 
