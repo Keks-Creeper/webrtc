@@ -24,15 +24,15 @@ public final class RTCFiles {
     private static final Path IP_FILE = Minecraft.getInstance().gameDirectory.toPath().resolve("config/webrtc/ip.bin");
     private static final Path WHITELIST_FILE = Minecraft.getInstance().gameDirectory.toPath().resolve("config/webrtc/whitelist.bin");
 
-    static {
+    public static void init() {
         try {
             Files.createDirectories(IP_FILE.getParent());
             load(IP_FILE, IPHandler.IPS);
 
-            Files.createDirectories(WHITELIST_FILE.getParent());
-            //loado(WHITELIST_FILE,  WHITELIST);
+            //Files.createDirectories(WHITELIST_FILE.getParent());
+            //load(WHITELIST_FILE, IPHandler.WHITELIST);
         } catch (IOException e) {
-            LOGGER.error("Could not load seen IPs", e);
+            LOGGER.error("Could not initialize IP storage", e);
         }
     }
 

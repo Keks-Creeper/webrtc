@@ -26,7 +26,6 @@ public final class IPHandler {
         return WHITELIST.containsKey(ip);
     }
 
-    // IDGAF ABT READABILITY
     public static String sha256(String text) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256")

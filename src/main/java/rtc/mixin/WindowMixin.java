@@ -16,7 +16,11 @@ public class WindowMixin {
 
     @Inject(method = "setTitle", at = @At("HEAD"))
     private void rtc$onTitleChanged(String title, CallbackInfo ci) {
-        ClientEvents.title = Config.TITLE.get().replace("*", title);
+        try {
+            ClientEvents.title = Config.TITLE.get().replace("*", title);
+        } catch (Exception e) {
+            ClientEvents.title = "";
+        }
     }
 
     @Inject(method = "updateDisplay", at = @At("HEAD"))

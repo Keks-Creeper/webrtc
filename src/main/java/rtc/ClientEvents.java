@@ -80,7 +80,7 @@ public class ClientEvents {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             if (Config.QUIT_GAME_PAGE.get() != null && !Config.QUIT_GAME_PAGE.get().isEmpty())
                 WebRTCServer.sendToAllClients("{\"to\":\"" + Config.QUIT_GAME_PAGE.get() + "\"}");
-            IPHandler.save();
+            RTCFiles.save();
         }, "WebRTC-Shutdown"));
     }
 }

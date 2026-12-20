@@ -616,7 +616,7 @@ public final class WebRTCServer {
             InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
             InetAddress ip = address.getAddress();
             try {
-                if (RTCFiles.allowed(ip)) {
+                if (IPHandler.allowed(ip)) {
                     String html = readWebAsset("index.html");
 
                     html = html.replace("/*--F3--*/", readWebAsset("F3.js"));

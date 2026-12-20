@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 
 @Mod(value = WebRTCMod.MODID, dist = Dist.CLIENT)
 public class WebRTCMod {
-    public static final String MODID = "webrtc";
+    public static final String MODID = "rtc";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -24,13 +24,13 @@ public class WebRTCMod {
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         //NeoForge.EVENT_BUS.register(this);
-        ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.COMMON, Config.SPEC,
-                "webrtc/config.toml");
+        ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.COMMON, Config.SPEC, "webrtc/config.toml");
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modEventBus.addListener(this::onConfigLoading);
     }
 
     private void onConfigLoading(ModConfigEvent.Loading event) {
+        RTCFiles.init();
         if (FMLEnvironment.dist == Dist.CLIENT && Config.AUTO_START.get()) {
             LOGGER.info("Starting the Server");
             WebRTCServer.start();
