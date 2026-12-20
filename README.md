@@ -1,4 +1,4 @@
-**OH NO! YOU OPENED THE SOURCE CODE WRITTEN BY SOME VERY MENTALLY ILL GUY NAMED "KEKS_CREEPER", WHAT A HORRENDOUS MISTAKE!**<br>
+**OH NO! YOU OPENED THE SOURCE CODE WRITTEN BY SOME VERY MENTALLY ILL GUY NAMED "[KEKS_CREEPER](https://github.com/Keks-Creeper)", WHAT A HORRENDOUS MISTAKE!**<br>
 _<sup>Names and Comments may contain swear words, very bad jokes, hentai or suicidal thoughts</sup>_
 
 Development client
@@ -27,3 +27,5 @@ Additional Resources:
 ==========
 Community Documentation: https://docs.neoforged.net/  
 NeoForged Discord: https://discord.neoforged.net/
+
+
