@@ -215,9 +215,9 @@ public class AdminPanel extends Screen {
                     return false;
                 }
 
-                IPHandler.WHITELIST.put(ip, "w");
+                //IPHandler.WHITELIST.put(ip, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
 
-                whitelistList.addIP(ip, "w");
+                whitelistList.addIP(ip, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
 
                 return true;
             }

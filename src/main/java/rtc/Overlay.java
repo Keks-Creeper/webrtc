@@ -76,7 +76,7 @@ public class Overlay {
                 Component.translatable("rtc.admin"), button -> {
                     Minecraft.getInstance().setScreen(new AdminPanel());
                 })
-                .bounds(X - 1, 1, 70, 20).build());
+                .bounds(X - 1, LINK_BOUNDS.bottom() + 20, 70, 20).build());
     }
 
     // helper functions
